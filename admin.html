@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Админ-панель — VERY BAD AWARDS 2027</title>
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-body">
+  <div class="admin-bg"></div>
+  <main class="admin-shell">
+    <section id="loginView" class="login-card">
+      <div class="brand-mark">V<span>B</span></div>
+      <p class="eyebrow">VERY BAD AWARDS / 2027</p>
+      <h1>Панель управления</h1>
+      <p class="muted">Вход только для назначенного администратора.</p>
+      <form id="loginForm" class="stack">
+        <label>Email<input id="emailInput" type="email" autocomplete="username" required placeholder="admin@email.com"></label>
+        <label>Пароль<input id="passwordInput" type="password" autocomplete="current-password" required placeholder="Пароль Supabase Auth"></label>
+        <button class="primary-btn" type="submit">Войти в админ-панель</button>
+      </form>
+      <div id="loginMessage" class="notice" role="status">Войди под email-аккаунтом, которому выданы права ADMIN в таблице admin_users.</div>
+      <a class="back-link" href="./index.html">← Вернуться на сайт</a>
+    </section>
+
+    <section id="appView" class="app-view hidden">
+      <header class="topbar">
+        <div><p class="eyebrow">CONTROL CENTER / 2027</p><h1>VERY BAD <span>AWARDS</span></h1></div>
+        <div class="top-actions"><span id="adminEmail" class="admin-email"></span><button id="logoutBtn" class="ghost-btn">Выйти</button></div>
+      </header>
+      <div class="admin-layout">
+        <aside class="sidebar">
+          <button class="nav-btn active" data-view="overview">▦ <span>Обзор</span></button>
+          <button class="nav-btn" data-view="nominations">♛ <span>Номинации</span></button>
+          <button class="nav-btn" data-view="candidates">♙ <span>Кандидаты и медиа</span></button>
+          <button class="nav-btn" data-view="results">▥ <span>Результаты</span></button>
+          <button class="nav-btn" data-view="history">☷ <span>История голосов</span></button>
+          <button class="nav-btn" data-view="settings">⚙ <span>Настройки</span></button>
+        </aside>
+        <section class="content-area">
+          <div id="globalMessage" class="notice hidden" role="status"></div>
+
+          <section class="panel-view" data-panel="overview">
+            <div class="page-heading"><div><p class="eyebrow">DASHBOARD</p><h2>Общая статистика</h2></div><span class="live-pill"><i></i> Подключено к Supabase</span></div>
+            <div class="stats-grid">
+              <article class="stat-card"><span>Номинации</span><strong id="statNominations">—</strong><small>В базе данных</small></article>
+              <article class="stat-card"><span>Кандидаты</span><strong id="statCandidates">—</strong><small>Активные номинанты</small></article>
+              <article class="stat-card"><span>Голоса</span><strong id="statVotes">—</strong><small>Сохранены в базе</small></article>
+              <article class="stat-card"><span>Проголосовали</span><strong id="statVoters">—</strong><small>Уникальные аккаунты</small></article>
+            </div>
+            <article class="surface-card voting-control-card">
+              <div><p class="eyebrow">VOTING CONTROL</p><h3>Состояние голосования</h3><p class="muted">Когда голосование закрыто, новые голоса не принимаются.</p></div>
+              <div class="voting-actions"><strong id="votingStateLabel">Загрузка…</strong><button id="toggleVotingBtn" class="primary-btn" disabled>Изменить статус</button></div>
+            </article>
+            <article class="surface-card"><h3>Быстрые действия</h3><div class="quick-actions"><button class="secondary-btn" data-go="nominations">Управлять номинациями</button><button class="secondary-btn" data-go="candidates">Управлять кандидатами</button><button class="secondary-btn" data-go="results">Посмотреть результаты</button></div></article>
+          </section>
+
+          <section class="panel-view hidden" data-panel="nominations">
+            <div class="page-heading"><div><p class="eyebrow">AWARD CATEGORIES</p><h2>Номинации</h2></div><button id="newNominationBtn" class="primary-btn">+ Новая номинация</button></div>
+            <div class="two-column">
+              <article class="surface-card"><label>Выбрать номинацию<select id="nominationSelect"></select></label><div id="nominationList" class="simple-list"></div></article>
+              <article class="surface-card"><h3 id="nominationFormTitle">Редактирование номинации</h3><form id="nominationForm" class="stack">
+                <input type="hidden" id="nominationId">
+                <label>Название<input id="nominationTitle" required maxlength="90"></label>
+                <label>Системный slug<input id="nominationSlug" required pattern="[a-z0-9-]+" maxlength="90"></label>
+                <label>Описание<textarea id="nominationDescription" rows="3"></textarea></label>
+                <label>Ключ эмблемы<input id="nominationIcon" maxlength="40" placeholder="crown, awp, trophy..."></label>
+                <label class="check-row"><input id="nominationMain" type="checkbox"> Главная номинация</label>
+                <label class="check-row"><input id="nominationActive" type="checkbox" checked> Показывать на сайте</label>
+                <label>Порядок отображения<input id="nominationOrder" type="number" min="1" value="1"></label>
+                <button class="primary-btn" type="submit">Сохранить номинацию</button>
+                <button id="deleteNominationBtn" class="danger-btn" type="button">Удалить номинацию</button>
+              </form></article>
+            </div>
+          </section>
+
+          <section class="panel-view hidden" data-panel="candidates">
+            <div class="page-heading"><div><p class="eyebrow">PLAYERS / VIDEO / MEDIA</p><h2>Кандидаты и медиа</h2></div><button id="newCandidateBtn" class="primary-btn">+ Новый кандидат</button></div>
+            <div class="two-column">
+              <article class="surface-card"><label>Номинация<select id="candidateNominationSelect"></select></label><div id="candidateList" class="simple-list"></div></article>
+              <article class="surface-card"><h3 id="candidateFormTitle">Карточка кандидата</h3><form id="candidateForm" class="stack">
+                <input type="hidden" id="candidateId">
+                <label>Имя / ник<input id="candidateName" required maxlength="100"></label>
+                <label>Тип<select id="candidateType"><option value="player">Игрок</option><option value="video">Видео / эдит</option><option value="tournament">Турнир</option><option value="pair">Пара</option><option value="team">Команда</option></select></label>
+                <label>Ссылка на фотографию<input id="candidateAvatarUrl" type="url" placeholder="https://..."></label>
+                <label>Загрузить фотографию (PNG/JPG)<input id="candidateAvatarFile" type="file" accept="image/png,image/jpeg"></label>
+                <label>Ссылка на видео MP4<input id="candidateVideoUrl" type="url" placeholder="https://..."></label>
+                <label>Загрузить видео MP4<input id="candidateVideoFile" type="file" accept="video/mp4"></label>
+                <label class="check-row"><input id="candidateActive" type="checkbox" checked> Показывать кандидата</label>
+                <label>Порядок отображения<input id="candidateOrder" type="number" min="1" value="1"></label>
+                <button class="primary-btn" type="submit">Сохранить кандидата</button>
+                <button id="deleteCandidateBtn" class="danger-btn" type="button">Удалить кандидата</button>
+              </form></article>
+            </div>
+            <p class="tip">Фотографии и видео загружаются в существующие публичные Bucket nominee-photos и nominee-videos1. Изменять файлы смогут только администраторы, если SQL-политики установлены.</p>
+          </section>
+
+          <section class="panel-view hidden" data-panel="results">
+            <div class="page-heading"><div><p class="eyebrow">VOTE ANALYTICS</p><h2>Результаты голосования</h2></div><button id="refreshResultsBtn" class="secondary-btn">Обновить</button></div>
+            <article class="surface-card"><label>Номинация<select id="resultsNominationSelect"></select></label><div id="resultsTable" class="results-table"></div></article>
+            <p class="tip">В панели отображаются реальные записи из таблицы votes. Сейчас публичный сайт ещё использует локальное голосование; после настройки панели отдельно подключим его к общей базе.</p>
+          </section>
+
+          <section class="panel-view hidden" data-panel="history">
+            <div class="page-heading"><div><p class="eyebrow">VOTE AUDIT / ADMIN ONLY</p><h2>История голосов</h2></div><div class="history-actions"><button id="refreshHistoryBtn" class="secondary-btn" type="button">Обновить</button><button id="exportHistoryBtn" class="primary-btn" type="button">Скачать CSV</button></div></div>
+            <article class="surface-card">
+              <p class="muted">Здесь видно, какой аккаунт, за какого кандидата и в какой номинации проголосовал. Пароли пользователей не отображаются и не доступны администратору.</p>
+              <div class="history-filters">
+                <label>Номинация<select id="historyNominationSelect"><option value="">Все номинации</option></select></label>
+                <label>Поиск по email или кандидату<input id="historySearch" type="search" placeholder="Например, player@mail.com"></label>
+              </div>
+              <div id="historySummary" class="history-summary">Загрузка истории…</div>
+              <div class="history-table-wrap"><table class="history-table"><thead><tr><th>Дата и время</th><th>Email аккаунта</th><th>Номинация</th><th>Действие</th><th>Кандидат</th></tr></thead><tbody id="historyTableBody"><tr><td colspan="5">Загрузка…</td></tr></tbody></table></div>
+              <p class="tip">История доступна только аккаунтам из admin_users. Обычные посетители видят только собственные голоса и не могут просматривать email других людей.</p>
+            </article>
+          </section>
+
+          <section class="panel-view hidden" data-panel="settings">
+            <div class="page-heading"><div><p class="eyebrow">SYSTEM SETTINGS</p><h2>Настройки</h2></div></div>
+            <article class="surface-card"><h3>Статус голосования</h3><p class="muted">Закрой голосование, когда сбор голосов закончен. База не примет новые голоса, даже если кто-то попробует обойти интерфейс.</p><div class="voting-actions"><strong id="settingsVotingLabel">Загрузка…</strong><button id="settingsToggleVotingBtn" class="primary-btn" disabled>Изменить статус</button></div></article>
+            <article class="surface-card"><h3>Подключение</h3><p class="muted">Проект: <code>wnmlclnmojxoozsbjjil</code></p><p class="muted">Фото: <code>nominee-photos</code></p><p class="muted">Видео: <code>nominee-videos1</code></p><p class="tip">Не вставляй сюда Secret key или service_role. Для браузера используется только Publishable key.</p></article>
+          </section>
+        </section>
+      </div>
+    </section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

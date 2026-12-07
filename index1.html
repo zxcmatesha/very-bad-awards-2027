@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VERY BAD AWARDS 2027</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <a class="logo" href="#home">VERY BAD <span>AWARDS</span></a>
+    <nav>
+        <a href="#home">Главная</a>
+        <a href="#nominations">Номинации</a>
+        <a href="#vote">Голосование</a>
+    </nav>
+    <div class="account-tools">
+      <span id="authUserLabel" class="auth-user-label" hidden></span>
+      <button id="authOpenBtn" class="auth-top-btn" type="button">ВОЙТИ / РЕГИСТРАЦИЯ</button>
+      <button id="authLogoutBtn" class="auth-logout-btn" type="button" hidden>ВЫЙТИ</button>
+    </div>
+</header>
+
+<section class="hero" id="home">
+    <div class="hero-content">
+        <div class="tag">THE MOST UNNECESSARY AWARDS</div>
+        <h1>VERY BAD<br><span>AWARDS</span></h1>
+        <p>Премия худших из лучших в Counter-Strike 2</p>
+        <a href="#nominations" class="main-button">
+            СМОТРЕТЬ НОМИНАЦИИ
+        </a>
+        <div class="year">2027 EDITION</div>
+    </div>
+    <div class="hero-mascot" aria-hidden="true">
+        <img src="./images/pigeon-mascot.png" alt="" loading="eager">
+        <span>THE ROYAL PIGEON</span>
+    </div>
+</section>
+
+<section class="nominations" id="nominations">
+    <div class="section-label">01 / AWARD CATEGORIES</div>
+    <h2>НОМИНАЦИИ<span>.</span></h2>
+    <p class="description">
+        Выбери номинацию и реши, кто достоин этой награды.
+    </p>
+
+    <div class="nomination-grid" id="nominationGrid"></div>
+</section>
+
+<section class="voting-info" id="vote">
+    <div class="section-label">02 / YOUR VOICE MATTERS</div>
+    <h2>ТВОЙ ГОЛОС<span>.</span></h2>
+    <p>Выбирай кандидатов. История голосования сохраняется в браузере.</p>
+    <div id="voteStatus">Ты ещё не проголосовал.</div>
+</section>
+
+<footer>
+    <div class="logo">VERY BAD <span>AWARDS</span></div>
+    <p>THE WORST OF COUNTER-STRIKE 2</p>
+    <p>© 2027 VERY BAD AWARDS</p>
+</footer>
+
+<div class="auth-overlay" id="authModal" aria-hidden="true">
+  <section class="auth-card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <button class="auth-close" id="authCloseBtn" type="button" aria-label="Закрыть">×</button>
+    <p class="section-label">VERY BAD AWARDS / ACCOUNT</p>
+    <h2 id="authTitle">ВХОД В АККАУНТ<span>.</span></h2>
+    <p class="auth-intro">Для голосования войди или создай аккаунт. Один аккаунт — один голос в каждой номинации.</p>
+    <form id="authForm" class="auth-form">
+      <label>Email<input id="authEmail" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"></label>
+      <label>Пароль<input id="authPassword" type="password" autocomplete="current-password" required minlength="8" maxlength="72" placeholder="Минимум 8 символов"></label>
+      <button id="authSubmitBtn" class="auth-submit-btn" type="submit">ВОЙТИ</button>
+    </form>
+    <button id="authModeToggle" class="auth-mode-toggle" type="button">Нет аккаунта? Зарегистрироваться</button>
+    <p id="authMessage" class="auth-message" role="status" aria-live="polite"></p>
+    <p class="auth-privacy">Пароль обрабатывает Supabase Auth. Администратор премии не может посмотреть твой пароль.</p>
+  </section>
+</div>
+
+<div class="modal" id="modal">
+    <div class="modal-content">
+        <button class="close" id="closeModal">×</button>
+        <div class="section-label">CHOOSE YOUR CANDIDATE</div>
+        <h2 id="modalTitle">НОМИНАЦИЯ</h2>
+        <p id="modalDescription"></p>
+        <div id="candidateList" class="candidate-list"></div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="script.js"></script>
+<script src="public-supabase.js"></script>
+<script src="cursor-trail.js"></script>
+</body>
+</html>
+</body><script src="./background-trail.js"></script>
