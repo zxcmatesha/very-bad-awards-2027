@@ -411,6 +411,31 @@
     }
   }
 
+  async function handleGoogleSignIn() {
+    const button = $('googleAuthBtn');
+    button.disabled = true;
+    button.classList.add('is-loading');
+    authMessage('Открываем окно входа Google…', 'info');
+    try {
+      // GitHub Pages hosts this project in a subfolder, so keep the full page path.
+      const redirectTo = config.siteUrl || (window.location.origin + window.location.pathname);
+      const { error } = await db.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo,
+          queryParams: { prompt: 'select_account' }
+        }
+      });
+      if (error) throw error;
+      // Supabase redirects the browser to Google; this line normally runs only on failure.
+    } catch (error) {
+      authMessage(error.message || 'Не удалось войти через Google.', 'error');
+      button.disabled = false;
+      button.classList.remove('is-loading');
+    }
+  }
+
+  $('googleAuthBtn').addEventListener('click', handleGoogleSignIn);
   $('authOpenBtn').addEventListener('click', () => openAuthModal('login'));
   $('authLogoutBtn').addEventListener('click', async () => {
     const { error } = await db.auth.signOut();

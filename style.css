@@ -2413,3 +2413,61 @@ footer p { color: #777c86; }
   body::before { animation: none !important; }
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+
+/* GOOGLE OAUTH BUTTON — VERY BAD AWARDS */
+.google-auth-btn {
+  width: 100%;
+  min-height: 50px;
+  margin-top: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 10px;
+  background: #f7f7f7;
+  color: #202124;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: .8px;
+  cursor: pointer;
+  transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.google-auth-btn:hover {
+  transform: translateY(-1px);
+  background: #fff;
+  box-shadow: 0 7px 24px rgba(0,0,0,.24);
+}
+.google-auth-btn:disabled {
+  opacity: .65;
+  cursor: wait;
+  transform: none;
+}
+.google-auth-icon {
+  font-family: Arial, sans-serif;
+  font-size: 23px;
+  font-weight: 900;
+  line-height: 1;
+  background: conic-gradient(from -45deg, #4285f4 0 25%, #34a853 25% 48%, #fbbc05 48% 70%, #ea4335 70% 86%, #4285f4 86% 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.auth-separator {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0 2px;
+  color: #85858e;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+.auth-separator::before,
+.auth-separator::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: rgba(255,255,255,.13);
+}

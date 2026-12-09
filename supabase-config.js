@@ -4,7 +4,7 @@
 window.SUPABASE_CONFIG = {
   url: "https://wnmlclnmojxoozsbjjil.supabase.co",
   publishableKey: "sb_publishable_QCfnw9FQ7h8lNmJf3R5p-Q_MY3TKj8M",
-  siteUrl: "http://127.0.0.1:5500/**" // Для VS Code Live Server; после публикации замени на GitHub Pages URL
+  siteUrl: "https://zxcmatesha.github.io/very-bad-awards-2027/" // Для VS Code Live Server; после публикации замени на GitHub Pages URL
 };
 
 window.SUPABASE_BUCKETS = {

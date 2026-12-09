@@ -1,0 +1,44 @@
+VERY BAD AWARDS 2027 — ВХОД ЧЕРЕЗ GOOGLE
+
+Что изменено:
+- В окно аккаунта добавлена кнопка «ПРОДОЛЖИТЬ С GOOGLE».
+- Вход выполняется через Supabase Auth OAuth provider Google.
+- После входа пользователь возвращается на страницу GitHub Pages.
+- Существующий вход по email и паролю оставлен как запасной вариант.
+- Дизайн сайта, голосование, админка и изображения не удалялись.
+
+ВАЖНО: ZIP содержит код сайта, но Google OAuth нужно включить в настройках Google Cloud и Supabase.
+
+1. GOOGLE CLOUD
+   Google Cloud Console → Google Auth Platform → Clients.
+   В OAuth Client типа Web application укажи:
+
+   Authorized JavaScript origins:
+   https://zxcmatesha.github.io
+
+   Authorized redirect URIs:
+   https://wnmlclnmojxoozsbjjil.supabase.co/auth/v1/callback
+
+   Client ID и Client Secret скопируй в Supabase → Authentication → Sign In / Providers → Google.
+
+2. SUPABASE — GOOGLE PROVIDER
+   Включи Google provider и вставь Client ID и Client Secret.
+   Сохрани.
+
+3. SUPABASE — URL CONFIGURATION
+   Authentication → URL Configuration:
+   Site URL:
+   https://zxcmatesha.github.io/very-bad-awards-2027/
+
+   Redirect URLs: добавь:
+   https://zxcmatesha.github.io/very-bad-awards-2027/
+   Если используешь локальный Live Server, добавь и его адрес отдельно.
+
+4. ПУБЛИКАЦИЯ
+   Распакуй ZIP и загрузи содержимое папки в корень репозитория GitHub Pages,
+   заменив старые файлы. Не загружай сам ZIP вместо файлов.
+   После публикации обнови сайт Ctrl+Shift+R.
+
+ПРИМЕЧАНИЕ
+Google OAuth не использует лимит писем Supabase для подтверждения регистрации.
+Старый email-вход оставлен для совместимости с уже существующими аккаунтами.
