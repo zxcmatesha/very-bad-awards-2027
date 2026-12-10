@@ -2471,3 +2471,32 @@ footer p { color: #777c86; }
   flex: 1;
   background: rgba(255,255,255,.13);
 }
+
+
+/* 2D-портреты игроков: показываем причёску и всю верхнюю часть головы, а не только лицо. */
+.candidate-avatar.roster-2d-avatar {
+  overflow: hidden;
+  border-radius: 6px;
+  background: #101116;
+  border: 1px solid rgba(255, 116, 69, .42);
+}
+.candidate-avatar.roster-2d-avatar .candidate-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+  transform: none;
+}
+
+/* Парные иллюстрации для номинации «Пара года». */
+.candidate-avatar-couple {
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, rgba(255,139,69,.22), transparent 68%), #151319;
+  border: 1px solid rgba(255,139,69,.55);
+}
+.candidate-avatar-couple svg { width: 100%; height: 100%; display: block; }
+.candidate-avatar-astryx {
+  background: radial-gradient(ellipse at 50% 42%, rgba(245,163,77,.28), transparent 68%), linear-gradient(145deg,#30251d,#151319 78%);
+  border: 1px solid rgba(255,174,91,.65);
+}
+.candidate-avatar-astryx svg { width: 100%; height: 100%; display: block; }

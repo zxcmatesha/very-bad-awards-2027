@@ -553,6 +553,66 @@ function createCandidateAvatar(candidate, nomination) {
   avatar.className = 'candidate-avatar';
   avatar.setAttribute('aria-label', `Фотография кандидата ${candidate}`);
 
+  // Для номинации «Пара года» показываем именно двух людей: мужчину и женщину.
+  if (nomination.title === 'ПАРА ГОДА') {
+    avatar.classList.add('candidate-avatar-couple');
+    avatar.innerHTML = `
+      <svg viewBox="0 0 160 140" role="img" aria-label="Мужчина и женщина вместе" focusable="false">
+        <defs>
+          <linearGradient id="coupleBg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#34251f"/><stop offset="1" stop-color="#111319"/></linearGradient>
+          <linearGradient id="coupleSkin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f1c5a5"/><stop offset="1" stop-color="#b8795b"/></linearGradient>
+        </defs>
+        <rect width="160" height="140" rx="10" fill="url(#coupleBg)"/>
+        <circle cx="80" cy="62" r="54" fill="#ff8b45" opacity=".08"/>
+        <!-- мужчина -->
+        <path d="M12 140 Q15 96 43 91 L67 91 Q83 101 84 140Z" fill="#171b24" stroke="#f18a49" stroke-width="2"/>
+        <rect x="43" y="77" width="22" height="22" rx="8" fill="url(#coupleSkin)"/>
+        <ellipse cx="54" cy="57" rx="23" ry="29" fill="url(#coupleSkin)"/>
+        <path d="M31 55 Q25 23 49 22 Q72 16 77 43 L72 48 Q65 36 58 34 Q47 46 32 43Z" fill="#241811" stroke="#100d0b" stroke-width="2"/>
+        <path d="M43 60h5 M61 60h5 M49 74q5 4 10 0" stroke="#493027" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        <!-- женщина -->
+        <path d="M77 140 Q80 99 108 92 L132 92 Q153 101 157 140Z" fill="#211820" stroke="#f18a49" stroke-width="2"/>
+        <path d="M91 50 Q88 18 115 18 Q146 17 145 54 L151 118 Q136 132 130 102 L104 102 Q96 128 81 118Z" fill="#8a542b" stroke="#d99a5c" stroke-width="2"/>
+        <rect x="105" y="78" width="22" height="21" rx="8" fill="url(#coupleSkin)"/>
+        <ellipse cx="116" cy="57" rx="21" ry="28" fill="url(#coupleSkin)"/>
+        <path d="M95 53 Q92 22 116 21 Q141 20 139 53 L132 43 Q119 49 101 42Z" fill="#8a542b" stroke="#d99a5c" stroke-width="2"/>
+        <path d="M105 59h4 M123 59h4 M111 73q5 4 10 0" stroke="#493027" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+        <path d="M73 105 Q80 97 87 105" stroke="#ffad70" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>`;
+    return avatar;
+  }
+
+  // Персональные 2D-портреты: кадр отдалён, чтобы в миниатюре были видны волосы и голова целиком.
+  const rosterAvatarKey = String(candidate || '').trim().toLocaleLowerCase('ru-RU');
+  const rosterAvatarFiles = {
+    'matesh': 'matesh', 'fadick': 'fadick', 'howmadeit': 'howmadeit',
+    'gh0ste1337': 'gh0ste1337', 'meloy': 'meloy', 'царь': 'tsar',
+    'hotl': 'hotl', 'ekoz': 'ekoz', 'nekki4': 'nekki4', 'алиса': 'alisa'
+  };
+  if (rosterAvatarFiles[rosterAvatarKey]) {
+    avatar.classList.add('candidate-avatar-photo', 'roster-2d-avatar');
+    const rosterImg = document.createElement('img');
+    rosterImg.className = 'candidate-photo';
+    rosterImg.alt = `2D-портрет ${candidate}`;
+    rosterImg.decoding = 'async';
+    // Важно: CSS скрывает фото до добавления photo-loaded.
+    // Показываем его только после успешной загрузки файла.
+    rosterImg.addEventListener('load', () => {
+      avatar.classList.add('photo-loaded');
+      avatar.classList.remove('candidate-photo-missing');
+    }, { once: true });
+    rosterImg.addEventListener('error', () => {
+      avatar.classList.remove('candidate-avatar-photo', 'roster-2d-avatar', 'photo-loaded');
+      avatar.classList.add('candidate-photo-missing');
+      avatar.replaceChildren();
+      avatar.innerHTML = createPersonSilhouette(candidate);
+      avatar.title = `Не удалось загрузить портрет ${candidate}. Проверь папку images/avatars.`;
+    }, { once: true });
+    rosterImg.src = `./images/avatars/${rosterAvatarFiles[rosterAvatarKey]}.jpg`;
+    avatar.replaceChildren(rosterImg);
+    return avatar;
+  }
+
   // Для игроков с заданной причёской используем специальные SVG-аватары без фотографии.
   const placeholderHair = String(candidate || '').trim().toLocaleLowerCase('ru-RU');
   if (['hotl', 'ekoz', 'howmadeit'].includes(placeholderHair)) {
@@ -566,7 +626,22 @@ function createCandidateAvatar(candidate, nomination) {
     return avatar;
   }
 
-  // Для турниров оставляем кубок вместо человеческого силуэта.
+  // ASTRYX CUP получает отдельную заметную эмблему турнира.
+  if (nomination.title === 'ТУРНИР ГОДА' && String(candidate).toLocaleLowerCase('ru-RU').includes('astr')) {
+    avatar.classList.add('candidate-avatar-trophy', 'candidate-avatar-astryx');
+    avatar.innerHTML = `
+      <svg viewBox="0 0 140 140" role="img" aria-label="ASTRYX CUP" focusable="false">
+        <defs><linearGradient id="astryxGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff2c4"/><stop offset=".48" stop-color="#f2a34d"/><stop offset="1" stop-color="#8d4a20"/></linearGradient></defs>
+        <path d="M43 20h54v32q0 32-27 40Q43 84 43 52Z" fill="url(#astryxGold)" stroke="#ffe1a5" stroke-width="3"/>
+        <path d="M43 30H25v15q0 25 27 28 M97 30h18v15q0 25-27 28" fill="none" stroke="#e99a43" stroke-width="8" stroke-linecap="round"/>
+        <path d="M70 91v15 M48 110h44v8H48Z" fill="url(#astryxGold)" stroke="#ffe1a5" stroke-width="2"/>
+        <path d="m70 29 6 12 13 2-9 9 2 13-12-6-12 6 2-13-9-9 13-2Z" fill="#fff7dd"/>
+        <text x="70" y="133" text-anchor="middle" fill="#ffc27b" font-size="10" font-weight="900" letter-spacing="2">ASTRYX CUP</text>
+      </svg>`;
+    return avatar;
+  }
+
+  // Для остальных турниров оставляем кубок вместо человеческого силуэта.
   if (nomination.title === 'ТУРНИР ГОДА') {
     avatar.classList.add('candidate-avatar-trophy');
     avatar.innerHTML = `
