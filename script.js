@@ -999,3 +999,145 @@ renderNominations();
 updateVoteStatus();
 setupSmoothNavigation();
 setupScrollReveal();
+
+
+// ==========================================
+// VERY BAD AWARDS 2027 — COUNTDOWN TIMER
+// Дедлайн: 14 декабря 2026, 17:00 МСК
+// ==========================================
+
+(function () {
+  const deadline = new Date("2026-12-14T17:00:00+03:00").getTime();
+
+  const widget = document.createElement("div");
+  widget.id = "vba-countdown";
+
+  widget.innerHTML = `
+    <div class="vba-timer-title">⏳ ДО ЗАКРЫТИЯ</div>
+    <div class="vba-timer-subtitle">VERY BAD AWARDS 2027</div>
+
+    <div class="vba-timer-grid">
+      <div><span id="vba-days">00</span><small>ДНЕЙ</small></div>
+      <div><span id="vba-hours">00</span><small>ЧАСОВ</small></div>
+      <div><span id="vba-minutes">00</span><small>МИНУТ</small></div>
+      <div><span id="vba-seconds">00</span><small>СЕКУНД</small></div>
+    </div>
+
+    <div class="vba-timer-footer">14.12.2026 • 17:00 МСК</div>
+  `;
+
+  const style = document.createElement("style");
+  style.textContent = `
+    #vba-countdown {
+      position: fixed;
+      right: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 99999;
+      width: 185px;
+      padding: 16px;
+      box-sizing: border-box;
+      background: rgba(13, 13, 16, .97);
+      border: 1px solid rgba(255, 139, 43, .7);
+      border-radius: 12px;
+      box-shadow: 0 0 25px rgba(255, 115, 25, .2);
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      backdrop-filter: blur(12px);
+    }
+
+    .vba-timer-title {
+      color: #ff963d;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 1px;
+    }
+
+    .vba-timer-subtitle {
+      color: #888;
+      font-size: 9px;
+      margin: 6px 0 13px;
+      letter-spacing: 1px;
+    }
+
+    .vba-timer-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .vba-timer-grid div {
+      background: #202026;
+      border: 1px solid #343037;
+      border-radius: 7px;
+      padding: 9px 3px;
+    }
+
+    .vba-timer-grid span {
+      display: block;
+      color: #ff9a42;
+      font-size: 24px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vba-timer-grid small {
+      display: block;
+      color: #999;
+      font-size: 9px;
+      margin-top: 3px;
+    }
+
+    .vba-timer-footer {
+      color: #777;
+      font-size: 9px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 700px) {
+      #vba-countdown {
+        right: 8px;
+        top: auto;
+        bottom: 12px;
+        transform: none;
+        width: 155px;
+        padding: 10px;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+  document.body.appendChild(widget);
+
+  function updateTimer() {
+    const diff = deadline - Date.now();
+
+    if (diff <= 0) {
+      widget.innerHTML = `
+        <div style="color:#ff963d;font-weight:900;">
+          ГОЛОСОВАНИЕ ЗАВЕРШЕНО
+        </div>
+      `;
+      clearInterval(timerInterval);
+      return;
+    }
+
+    const values = {
+      days: Math.floor(diff / 86400000),
+      hours: Math.floor((diff % 86400000) / 3600000),
+      minutes: Math.floor((diff % 3600000) / 60000),
+      seconds: Math.floor((diff % 60000) / 1000)
+    };
+
+    Object.entries(values).forEach(([key, value]) => {
+      const element = document.getElementById(`vba-${key}`);
+      if (element) {
+        element.textContent = String(value).padStart(2, "0");
+      }
+    });
+  }
+
+  updateTimer();
+  const timerInterval = setInterval(updateTimer, 1000);
+})();
