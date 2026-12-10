@@ -450,12 +450,12 @@ function getCandidatePhotoPaths(candidate) {
   // Затем ищем локальные JPG-файлы в папке images.
   const supabasePhoto = SUPABASE_PLAYER_PHOTOS[fileName];
   const localPhotos = [
-    `./images/${safeName}.jpg`,
-    `./images/${safeName}.JPG`,
-    `./images/${safeName}.jpeg`,
-    `./images/${safeName}.JPEG`,
-    `./images/${safeName}.png`,
-    `./images/${safeName}.PNG`
+    `./${safeName}.jpg`,
+    `./${safeName}.JPG`,
+    `./${safeName}.jpeg`,
+    `./${safeName}.JPEG`,
+    `./${safeName}.png`,
+    `./${safeName}.PNG`
   ];
   return [...(supabasePhoto ? [supabasePhoto] : []), ...localPhotos];
 }
