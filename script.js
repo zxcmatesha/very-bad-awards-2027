@@ -1599,13 +1599,12 @@ setupScrollReveal();
       </select>
 
       <select id="vba-chess-level">
-        <option value="1">Лёгкий бот</option>
-        <option value="2" selected>Средний бот</option>
-        <option value="3">Сложный бот</option>
-      </select>
+  <option value="1">Лёгкий — faDACK</option>
+  <option value="2" selected>Средний — H0ste</option>
+  <option value="3">Сложный — Кирганов Мажсим</option>
+</select>
 
       <button id="vba-chess-new">Новая игра</button>
-      <button id="vba-chess-undo">Отменить ход</button>
     </div>
 
     <div class="chess-main">
@@ -1702,7 +1701,15 @@ setupScrollReveal();
         }
 
         if (piece) {
-          const pieceEl = document.createElement("span");
+  if (
+    game.in_checkmate() &&
+    piece.type === "k" &&
+    piece.color === game.turn()
+  ) {
+    square.classList.add("king-mated");
+  }
+
+  const pieceEl = document.createElement("span");
           pieceEl.className = "chess-piece " +
             (piece.color === "w" ? "white-piece" : "black-piece");
           pieceEl.textContent = symbols[piece.color + piece.type];
@@ -1955,7 +1962,6 @@ setupScrollReveal();
   }
 
   document.getElementById("vba-chess-new").addEventListener("click", newGame);
-  document.getElementById("vba-chess-undo").addEventListener("click", undoMove);
 
   modeEl.addEventListener("change", () => {
     levelEl.disabled = getMode() === "local";
