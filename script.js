@@ -1141,3 +1141,266 @@ setupScrollReveal();
   updateTimer();
   const timerInterval = setInterval(updateTimer, 1000);
 })();
+
+
+/* ==========================================
+   VERY BAD AWARDS 2027 — GAME 2048
+   ========================================== */
+
+(function () {
+  const style = document.createElement("style");
+  style.textContent = `
+    #vba-2048 {
+      max-width: 650px;
+      margin: 70px auto 50px;
+      padding: 28px 20px;
+      background: #111116;
+      border: 1px solid #39333a;
+      border-radius: 18px;
+      color: white;
+      text-align: center;
+      font-family: Arial, sans-serif;
+    }
+
+    #vba-2048 h2 {
+      color: #ff963d;
+      font-size: 30px;
+      margin: 0 0 8px;
+    }
+
+    #vba-2048 p { color: #999; }
+
+    .vba2048-info {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: 18px 0;
+    }
+
+    .vba2048-score {
+      background: #25232a;
+      padding: 10px 20px;
+      border-radius: 9px;
+      color: #ffad60;
+      font-weight: bold;
+    }
+
+    #vba2048-board {
+      width: min(100%, 420px);
+      aspect-ratio: 1;
+      margin: auto;
+      padding: 9px;
+      box-sizing: border-box;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px;
+      background: #28252c;
+      border-radius: 12px;
+      touch-action: none;
+    }
+
+    .vba2048-cell {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #403b42;
+      border-radius: 8px;
+      font-size: clamp(20px, 6vw, 34px);
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .vba2048-cell[data-value="2"] { background:#eee4da;color:#554b43; }
+    .vba2048-cell[data-value="4"] { background:#ede0c8;color:#554b43; }
+    .vba2048-cell[data-value="8"] { background:#f2b179; }
+    .vba2048-cell[data-value="16"] { background:#f59563; }
+    .vba2048-cell[data-value="32"] { background:#f67c5f; }
+    .vba2048-cell[data-value="64"] { background:#ed5e3b; }
+    .vba2048-cell[data-value="128"] { background:#edcf72;color:#443b2c; }
+    .vba2048-cell[data-value="256"] { background:#edc850;color:#443b2c; }
+    .vba2048-cell[data-value="512"] { background:#edc53f;color:#443b2c; }
+    .vba2048-cell[data-value="1024"] { background:#edbd28;color:#443b2c; }
+    .vba2048-cell[data-value="2048"] { background:#ff963d;color:#fff; }
+
+    #vba2048-new {
+      margin-top: 20px;
+      padding: 13px 25px;
+      border: 0;
+      border-radius: 8px;
+      background: #ff963d;
+      color: #17110b;
+      font-weight: 900;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    #vba2048-message {
+      min-height: 22px;
+      color: #ffad60;
+      margin-top: 14px;
+      font-weight: bold;
+    }
+  `;
+
+  document.head.appendChild(style);
+
+  const game = document.createElement("section");
+  game.id = "vba-2048";
+  game.innerHTML = `
+    <h2>2048</h2>
+    <p>Немного отдохни от голосования 🎮</p>
+    <div class="vba2048-info">
+      <div class="vba2048-score">СЧЁТ: <span id="vba2048-score">0</span></div>
+      <div class="vba2048-score">РЕКОРД: <span id="vba2048-best">0</span></div>
+    </div>
+    <div id="vba2048-board"></div>
+    <div id="vba2048-message">Используй стрелки на клавиатуре</div>
+    <button id="vba2048-new">НОВАЯ ИГРА</button>
+  `;
+
+  document.body.appendChild(game);
+
+  const boardEl = game.querySelector("#vba2048-board");
+  const scoreEl = game.querySelector("#vba2048-score");
+  const bestEl = game.querySelector("#vba2048-best");
+  const messageEl = game.querySelector("#vba2048-message");
+
+  let board, score, won, over;
+  let best = Number(localStorage.getItem("vba2048Best") || 0);
+
+  function render() {
+    boardEl.innerHTML = "";
+    board.flat().forEach(value => {
+      const cell = document.createElement("div");
+      cell.className = "vba2048-cell";
+      cell.textContent = value || "";
+      if (value) cell.dataset.value = value;
+      boardEl.appendChild(cell);
+    });
+    scoreEl.textContent = score;
+    bestEl.textContent = best;
+  }
+
+  function addTile() {
+    const empty = [];
+    board.forEach((row, y) => row.forEach((v, x) => {
+      if (!v) empty.push([y, x]);
+    }));
+    if (!empty.length) return;
+    const [y, x] = empty[Math.floor(Math.random() * empty.length)];
+    board[y][x] = Math.random() < 0.9 ? 2 : 4;
+  }
+
+  function newGame() {
+    board = Array.from({length:4}, () => [0,0,0,0]);
+    score = 0;
+    won = false;
+    over = false;
+    messageEl.textContent = "Используй стрелки на клавиатуре";
+    addTile();
+    addTile();
+    render();
+  }
+
+  function move(direction) {
+    if (over) return;
+
+    const old = JSON.stringify(board);
+    let gained = 0;
+
+    for (let i = 0; i < 4; i++) {
+      let line = direction === "left" || direction === "right"
+        ? [...board[i]]
+        : board.map(row => row[i]);
+
+      if (direction === "right" || direction === "down") line.reverse();
+
+      line = line.filter(v => v);
+      const merged = [];
+
+      for (let j = 0; j < line.length; j++) {
+        if (line[j] === line[j+1]) {
+          const value = line[j] * 2;
+          merged.push(value);
+          gained += value;
+          j++;
+        } else {
+          merged.push(line[j]);
+        }
+      }
+
+      while (merged.length < 4) merged.push(0);
+      if (direction === "right" || direction === "down") merged.reverse();
+
+      if (direction === "left" || direction === "right") {
+        board[i] = merged;
+      } else {
+        for (let y = 0; y < 4; y++) board[y][i] = merged[y];
+      }
+    }
+
+    if (JSON.stringify(board) === old) return;
+
+    score += gained;
+    if (score > best) {
+      best = score;
+      localStorage.setItem("vba2048Best", best);
+    }
+
+    addTile();
+
+    if (!won && board.flat().includes(2048)) {
+      won = true;
+      messageEl.textContent = "🎉 ПОБЕДА! Ты собрал 2048!";
+    } else if (isGameOver()) {
+      over = true;
+      messageEl.textContent = "Игра окончена! Начни новую игру.";
+    } else if (!won) {
+      messageEl.textContent = "Продолжай собирать 2048!";
+    }
+
+    render();
+  }
+
+  function isGameOver() {
+    if (board.flat().some(v => !v)) return false;
+    for (let y = 0; y < 4; y++) {
+      for (let x = 0; x < 4; x++) {
+        if (x < 3 && board[y][x] === board[y][x+1]) return false;
+        if (y < 3 && board[y][x] === board[y+1][x]) return false;
+      }
+    }
+    return true;
+  }
+
+  document.addEventListener("keydown", e => {
+    if (!game.isConnected || !["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)) return;
+    if (e.target.closest("input, textarea, select")) return;
+    e.preventDefault();
+    move({
+      ArrowLeft:"left",
+      ArrowRight:"right",
+      ArrowUp:"up",
+      ArrowDown:"down"
+    }[e.key]);
+  });
+
+  let startX = 0, startY = 0;
+  boardEl.addEventListener("touchstart", e => {
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+  }, {passive:true});
+
+  boardEl.addEventListener("touchend", e => {
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 25) return;
+    move(Math.abs(dx) > Math.abs(dy)
+      ? (dx > 0 ? "right" : "left")
+      : (dy > 0 ? "down" : "up"));
+  }, {passive:true});
+
+  game.querySelector("#vba2048-new").addEventListener("click", newGame);
+
+  newGame();
+})();
