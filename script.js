@@ -1477,17 +1477,17 @@ setupScrollReveal();
         margin-top: 20px;
       }
 
-      #vba-chess .chess-board {
-        width: min( min(82vw, 480px), 480px);
-        aspect-ratio: 1;
-        display: grid;
-        grid-template-columns: repeat(8, 1fr);
-        border: 5px solid #292929;
-        border-radius: 5px;
-        overflow: hidden;
-        box-shadow: 0 10px 35px #0008;
-      }
-
+    #vba-chess .chess-board {
+  width: min(82vw, 480px);
+  aspect-ratio: 1 / 1;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+  border: 5px solid #292929;
+  border-radius: 5px;
+  overflow: hidden;
+  box-shadow: 0 10px 35px #0008;
+}
       #vba-chess .chess-square {
         position: relative;
         display: flex;
@@ -1499,6 +1499,9 @@ setupScrollReveal();
         border: 0;
         border-radius: 0;
         padding: 0;
+        width: 100%;
+        height: 100%;
+        min-width: 0;
       }
 
       #vba-chess .light-square { background: #e6d5b8; }
@@ -1700,13 +1703,16 @@ setupScrollReveal();
           );
         }
 
-        if (piece) {
+      if (piece) {
   if (
-    game.in_checkmate() &&
     piece.type === "k" &&
     piece.color === game.turn()
   ) {
-    square.classList.add("king-mated");
+    if (game.in_checkmate()) {
+      square.classList.add("king-mated");
+    } else if (game.in_check()) {
+      square.classList.add("king-check");
+    }
   }
 
   const pieceEl = document.createElement("span");
