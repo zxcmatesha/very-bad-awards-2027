@@ -1404,3 +1404,571 @@ setupScrollReveal();
 
   newGame();
 })();
+
+
+/* =====================================================
+   VERY BAD AWARDS 2027 — ШАХМАТЫ
+   Против компьютера / вдвоём на одном компьютере
+   ===================================================== */
+
+(function () {
+  if (document.getElementById("vba-chess")) return;
+
+  const section = document.createElement("section");
+  section.id = "vba-chess";
+
+  section.innerHTML = `
+    <style>
+      #vba-chess {
+        max-width: 900px;
+        margin: 70px auto;
+        padding: 25px 16px;
+        color: #fff;
+        font-family: inherit;
+        text-align: center;
+      }
+
+      #vba-chess * { box-sizing: border-box; }
+
+      #vba-chess .chess-heading {
+        font-size: clamp(26px, 5vw, 42px);
+        font-weight: 900;
+        letter-spacing: 2px;
+        margin-bottom: 8px;
+      }
+
+      #vba-chess .chess-heading span { color: #ff8a24; }
+
+      #vba-chess .chess-subtitle {
+        color: #999;
+        margin-bottom: 25px;
+      }
+
+      #vba-chess .chess-controls {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        margin: 15px auto;
+      }
+
+      #vba-chess button,
+      #vba-chess select {
+        background: #202020;
+        color: white;
+        border: 1px solid #444;
+        border-radius: 9px;
+        padding: 11px 15px;
+        font-size: 14px;
+        cursor: pointer;
+      }
+
+      #vba-chess button:hover {
+        border-color: #ff8a24;
+        background: #292929;
+      }
+
+      #vba-chess .chess-main {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: flex-start;
+        gap: 25px;
+        margin-top: 20px;
+      }
+
+      #vba-chess .chess-board {
+        width: min( min(82vw, 480px), 480px);
+        aspect-ratio: 1;
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        border: 5px solid #292929;
+        border-radius: 5px;
+        overflow: hidden;
+        box-shadow: 0 10px 35px #0008;
+      }
+
+      #vba-chess .chess-square {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: clamp(24px, 7vw, 52px);
+        cursor: pointer;
+        user-select: none;
+        border: 0;
+        border-radius: 0;
+        padding: 0;
+      }
+
+      #vba-chess .light-square { background: #e6d5b8; }
+      #vba-chess .dark-square { background: #9b704d; }
+
+      #vba-chess .chess-square.selected {
+        background: #e5b832 !important;
+      }
+
+      #vba-chess .chess-square.last-move {
+        background: #c3ad54;
+      }
+
+      #vba-chess .chess-square.possible::after {
+        content: "";
+        position: absolute;
+        width: 23%;
+        height: 23%;
+        border-radius: 50%;
+        background: #2228;
+      }
+
+      #vba-chess .chess-square.capture::after {
+        content: "";
+        position: absolute;
+        inset: 3px;
+        border: 5px solid #2228;
+        border-radius: 50%;
+      }
+
+      #vba-chess .chess-piece {
+        position: relative;
+        z-index: 1;
+        line-height: 1;
+        text-shadow: 0 2px 3px #0005;
+        pointer-events: none;
+      }
+
+      #vba-chess .white-piece { color: #fff; }
+      #vba-chess .black-piece { color: #171717; }
+
+      #vba-chess .chess-side {
+        width: 220px;
+        max-width: 100%;
+        text-align: left;
+      }
+
+      #vba-chess .chess-status {
+        background: #191919;
+        border: 1px solid #333;
+        border-radius: 12px;
+        padding: 17px;
+        margin-bottom: 15px;
+        min-height: 75px;
+      }
+
+      #vba-chess .chess-status strong {
+        color: #ff922e;
+        display: block;
+        margin-bottom: 6px;
+      }
+
+      #vba-chess .chess-info {
+        color: #aaa;
+        font-size: 13px;
+        line-height: 1.6;
+      }
+
+      #vba-chess .chess-thinking {
+        color: #ff922e;
+        min-height: 20px;
+        margin-top: 10px;
+        font-size: 13px;
+      }
+
+      #vba-chess .chess-note {
+        color: #777;
+        font-size: 12px;
+        margin-top: 20px;
+      }
+
+      @media (max-width: 600px) {
+        #vba-chess .chess-main { gap: 15px; }
+        #vba-chess .chess-side {
+          width: min(100%, 400px);
+          text-align: center;
+        }
+      }
+    </style>
+
+    <div class="chess-heading">VBA <span>CHESS</span></div>
+    <div class="chess-subtitle">Проверь свой интеллект. Победи соперника.</div>
+
+    <div class="chess-controls">
+      <select id="vba-chess-mode">
+        <option value="bot">Против компьютера</option>
+        <option value="local">Игра вдвоём</option>
+      </select>
+
+      <select id="vba-chess-level">
+        <option value="1">Лёгкий бот</option>
+        <option value="2" selected>Средний бот</option>
+        <option value="3">Сложный бот</option>
+      </select>
+
+      <button id="vba-chess-new">Новая игра</button>
+      <button id="vba-chess-undo">Отменить ход</button>
+    </div>
+
+    <div class="chess-main">
+      <div>
+        <div class="chess-board" id="vba-chess-board"></div>
+      </div>
+
+      <div class="chess-side">
+        <div class="chess-status">
+          <strong>СТАТУС ИГРЫ</strong>
+          <div id="vba-chess-status">Загрузка шахмат...</div>
+        </div>
+
+        <div class="chess-info">
+          Белые ходят первыми.<br>
+          Выбери фигуру, затем клетку для хода.<br>
+          Подсветка показывает доступные ходы.
+        </div>
+
+        <div class="chess-thinking" id="vba-chess-thinking"></div>
+      </div>
+    </div>
+
+    <div class="chess-note">
+      VERY BAD AWARDS 2027 • CHESS ARENA
+    </div>
+  `;
+
+  document.body.appendChild(section);
+
+  const boardEl = document.getElementById("vba-chess-board");
+  const statusEl = document.getElementById("vba-chess-status");
+  const thinkingEl = document.getElementById("vba-chess-thinking");
+  const modeEl = document.getElementById("vba-chess-mode");
+  const levelEl = document.getElementById("vba-chess-level");
+
+  const symbols = {
+    wk: "♔", wq: "♕", wr: "♖", wb: "♗", wn: "♘", wp: "♙",
+    bk: "♚", bq: "♛", br: "♜", bb: "♝", bn: "♞", bp: "♟"
+  };
+
+  let game = null;
+  let selected = null;
+  let possibleMoves = [];
+  let lastMove = null;
+  let thinking = false;
+
+  function loadChessLibrary() {
+    return new Promise((resolve, reject) => {
+      if (window.Chess) return resolve();
+
+      const script = document.createElement("script");
+      script.src = "https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js";
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.appendChild(script);
+    });
+  }
+
+  function getMode() {
+    return modeEl.value;
+  }
+
+  function renderBoard() {
+    boardEl.innerHTML = "";
+
+    const board = game.board();
+
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        const squareName = "abcdefgh"[c] + (8 - r);
+        const piece = board[r][c];
+
+        const square = document.createElement("button");
+        square.type = "button";
+        square.className = "chess-square " +
+          ((r + c) % 2 === 0 ? "light-square" : "dark-square");
+
+        if (selected === squareName) {
+          square.classList.add("selected");
+        }
+
+        if (lastMove &&
+            (lastMove.from === squareName || lastMove.to === squareName)) {
+          square.classList.add("last-move");
+        }
+
+        const moveHere = possibleMoves.find(m => m.to === squareName);
+
+        if (moveHere) {
+          square.classList.add(
+            piece ? "capture" : "possible"
+          );
+        }
+
+        if (piece) {
+          const pieceEl = document.createElement("span");
+          pieceEl.className = "chess-piece " +
+            (piece.color === "w" ? "white-piece" : "black-piece");
+          pieceEl.textContent = symbols[piece.color + piece.type];
+          square.appendChild(pieceEl);
+        }
+
+        square.addEventListener("click", () => handleSquare(squareName));
+        boardEl.appendChild(square);
+      }
+    }
+
+    updateStatus();
+  }
+
+  function updateStatus() {
+    if (!game) return;
+
+    if (game.in_checkmate()) {
+      statusEl.textContent = "МАТ! Победа " +
+        (game.turn() === "w" ? "чёрных!" : "белых!");
+    } else if (game.in_draw()) {
+      statusEl.textContent = "Ничья!";
+    } else {
+      const turn = game.turn() === "w" ? "белые" : "чёрные";
+      statusEl.textContent = "Ход: " + turn +
+        (game.in_check() ? " — ШАХ!" : "");
+    }
+  }
+
+  function handleSquare(square) {
+    if (!game || thinking || game.game_over()) return;
+
+    if (getMode() === "bot" && game.turn() === "b") return;
+
+    const piece = game.get(square);
+
+    if (selected) {
+      const move = possibleMoves.find(m => m.to === square);
+
+      if (move) {
+        makeMove(selected, square);
+        return;
+      }
+    }
+
+    if (piece && piece.color === game.turn()) {
+      selected = square;
+      possibleMoves = game.moves({
+        square: square,
+        verbose: true
+      });
+    } else {
+      selected = null;
+      possibleMoves = [];
+    }
+
+    renderBoard();
+  }
+
+  function makeMove(from, to) {
+    const piece = game.get(from);
+    const promotion = piece && piece.type === "p" &&
+      (to[1] === "8" || to[1] === "1") ? "q" : undefined;
+
+    const move = game.move({
+      from: from,
+      to: to,
+      promotion: promotion
+    });
+
+    if (!move) return;
+
+    lastMove = { from: move.from, to: move.to };
+    selected = null;
+    possibleMoves = [];
+
+    renderBoard();
+
+    if (getMode() === "bot" && !game.game_over() && game.turn() === "b") {
+      thinking = true;
+      thinkingEl.textContent = "Компьютер думает...";
+      renderBoard();
+
+      setTimeout(() => {
+        computerMove();
+      }, 250);
+    }
+  }
+
+  const pieceValues = {
+    p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000
+  };
+
+  function evaluatePosition() {
+    if (game.in_checkmate()) {
+      return game.turn() === "w" ? -100000 : 100000;
+    }
+
+    if (game.in_draw()) return 0;
+
+    let score = 0;
+    const board = game.board();
+
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        const p = board[r][c];
+        if (!p) continue;
+
+        let value = pieceValues[p.type];
+
+        // Небольшой бонус за контроль центра.
+        if (r >= 2 && r <= 5 && c >= 2 && c <= 5) {
+          value += 12;
+        }
+
+        score += p.color === "w" ? value : -value;
+      }
+    }
+
+    return score;
+  }
+
+  function minimax(depth, alpha, beta, ply) {
+    if (depth === 0 || game.game_over()) {
+      return evaluatePosition();
+    }
+
+    const maximizing = game.turn() === "w";
+    const moves = game.moves({ verbose: true });
+
+    if (maximizing) {
+      let best = -Infinity;
+
+      for (const move of moves) {
+        game.move({
+          from: move.from,
+          to: move.to,
+          promotion: move.promotion
+        });
+
+        const score = minimax(depth - 1, alpha, beta, ply + 1);
+        game.undo();
+
+        best = Math.max(best, score);
+        alpha = Math.max(alpha, best);
+
+        if (beta <= alpha) break;
+      }
+
+      return best;
+    } else {
+      let best = Infinity;
+
+      for (const move of moves) {
+        game.move({
+          from: move.from,
+          to: move.to,
+          promotion: move.promotion
+        });
+
+        const score = minimax(depth - 1, alpha, beta, ply + 1);
+        game.undo();
+
+        best = Math.min(best, score);
+        beta = Math.min(beta, best);
+
+        if (beta <= alpha) break;
+      }
+
+      return best;
+    }
+  }
+
+  function computerMove() {
+    if (!game || game.game_over() || game.turn() !== "b") {
+      thinking = false;
+      thinkingEl.textContent = "";
+      renderBoard();
+      return;
+    }
+
+    const depth = Number(levelEl.value);
+    const moves = game.moves({ verbose: true });
+
+    let bestScore = Infinity;
+    let bestMoves = [];
+
+    for (const move of moves) {
+      game.move({
+        from: move.from,
+        to: move.to,
+        promotion: move.promotion
+      });
+
+      const score = minimax(depth - 1, -Infinity, Infinity, 1);
+      game.undo();
+
+      if (score < bestScore) {
+        bestScore = score;
+        bestMoves = [move];
+      } else if (score === bestScore) {
+        bestMoves.push(move);
+      }
+    }
+
+    if (bestMoves.length) {
+      const chosen = bestMoves[
+        Math.floor(Math.random() * bestMoves.length)
+      ];
+
+      const result = game.move({
+        from: chosen.from,
+        to: chosen.to,
+        promotion: chosen.promotion || "q"
+      });
+
+      if (result) {
+        lastMove = { from: result.from, to: result.to };
+      }
+    }
+
+    thinking = false;
+    thinkingEl.textContent = "";
+    renderBoard();
+  }
+
+  function newGame() {
+    game = new Chess();
+    selected = null;
+    possibleMoves = [];
+    lastMove = null;
+    thinking = false;
+    thinkingEl.textContent = "";
+    renderBoard();
+  }
+
+  function undoMove() {
+    if (!game || thinking) return;
+
+    game.undo();
+
+    if (getMode() === "bot" && game.turn() === "b") {
+      game.undo();
+    }
+
+    selected = null;
+    possibleMoves = [];
+    lastMove = null;
+    renderBoard();
+  }
+
+  document.getElementById("vba-chess-new").addEventListener("click", newGame);
+  document.getElementById("vba-chess-undo").addEventListener("click", undoMove);
+
+  modeEl.addEventListener("change", () => {
+    levelEl.disabled = getMode() === "local";
+    newGame();
+  });
+
+  loadChessLibrary()
+    .then(() => {
+      newGame();
+      levelEl.disabled = getMode() === "local";
+    })
+    .catch(() => {
+      statusEl.textContent = "Не удалось загрузить шахматы. Проверь подключение к интернету.";
+    });
+
+})();
