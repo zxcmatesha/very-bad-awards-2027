@@ -444,11 +444,20 @@ const SUPABASE_PLAYER_PHOTOS = {
 function getCandidatePhotoPaths(candidate) {
   const fileName = getCandidatePhotoName(candidate);
   if (!fileName) return [];
-  const safeName = encodeURIComponent(fileName);
 
-  // Сначала пробуем постоянную публичную ссылку Supabase, если она задана.
-  // Затем ищем локальные JPG-файлы в папке images.
-  const supabasePhoto = SUPABASE_PLAYER_PHOTOS[fileName];
+  const normalized = fileName.toLowerCase();
+
+  const aliases = {
+    fadick: "fadick",
+    nekki4: "nekki4",
+    "царь": "tsar",
+    tsar: "tsar"
+  };
+
+  const safeName = encodeURIComponent(aliases[normalized] || fileName);
+
+  const supabasePhoto = SUPABASE_PLAYER_PHOTOS[normalized];
+
   const localPhotos = [
     `./${safeName}.jpg`,
     `./${safeName}.JPG`,
@@ -457,9 +466,9 @@ function getCandidatePhotoPaths(candidate) {
     `./${safeName}.png`,
     `./${safeName}.PNG`
   ];
+
   return [...(supabasePhoto ? [supabasePhoto] : []), ...localPhotos];
 }
-
 function getSavedPhotoKey(candidate) {
   const fileName = getCandidatePhotoName(candidate);
   return fileName ? `veryBadAwardsPhoto2027:${fileName}` : null;
